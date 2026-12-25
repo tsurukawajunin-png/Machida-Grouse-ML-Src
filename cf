@@ -1,0 +1,131 @@
+# Copyright (C) 1993-1998 Ken'ichi Fukamachi
+#          All rights reserved.
+#               1993-1996 fukachan@phys.titech.ac.jp
+#               1996-1998 fukachan@sapporo.iij.ad.jp
+#
+# FML is free software; you can redistribute it and/or modify
+# it under the terms of GNU General Public License.
+# See the file COPYING for more details.
+#
+# $Id: cf,v 1.7 2000/12/16 04:36:24 fukachan Exp $
+#
+
+CFVersion			6.1
+LANGUAGE			Japanese
+MESSAGE_LANGUAGE		Japanese
+TZone				+0900
+
+### DNS
+DOMAINNAME               	m.machida-grouse.com
+FQDN				machidagrouse.sakura.ne.jp
+
+debug				0
+
+MAINTAINER			poc-admin@$DOMAINNAME
+
+### Access Policy
+MAIL_LIST			poc@$DOMAINNAME
+PERMIT_POST_FROM         	members_only
+REJECT_POST_HANDLER		reject
+
+CONTROL_ADDRESS			poc-ctl@$DOMAINNAME
+PERMIT_COMMAND_FROM		members_only
+REJECT_COMMAND_HANDLER		reject
+
+### Auto Registration
+AUTO_REGISTRATION_TYPE		confirmation
+
+### Remote Administration
+REMOTE_ADMINISTRATION    	1
+REMOTE_ADMINISTRATION_AUTH_TYPE	crypt
+PGP_PATH			$DIR/etc/pgp
+
+### Automatic Html Generation
+AUTO_HTML_GEN            	0
+HTML_THREAD_REF_TYPE     	prefer-in-reply-to
+HTML_STYLESHEET_BASENAME
+
+### Security
+REJECT_ADDR			root|postmaster|MAILER-DAEMON|msgs|nobody|news|majordomo|listserv|listproc|\S+\-help|\S+\-subscribe|\S+\-unsubscribe
+ADDR_CHECK_MAX			3
+INCOMING_MAIL_SIZE_LIMIT 	0
+NOTIFY_MAIL_SIZE_OVERFLOW	1
+
+### Header
+ML_FN				(poc ML)
+XMLNAME		 		X-ML-Name: poc
+XMLCOUNT			X-Mail-Count
+
+BRACKET                  	poc
+
+REWRITE_TO			0
+SUBJECT_TAG_TYPE         	[:]
+DATE_TYPE			original-date
+PASS_ALL_FIELDS_IN_HEADER	1
+SKIP_FIELDS			Received|Return-Receipt-To|DKIM-Signature|X-Google-DKIM-Signature|X-Gm-Message-State|X-Google-Smtp-Source|X-Received
+
+### Misc
+USE_FLOCK			1
+USE_MIME			1
+MAIL_LIST_ACCEPT_COMMAND	0
+AMLIST_NEWSYSLOG_LIMIT		150K
+
+### SMTP
+OUTGOING_ADDRESS		poc-outgoing@$DOMAINNAME
+
+### Architecture
+CPU_TYPE_MANUFACTURER_OS	i386-unknown-freebsd4.10
+STRUCT_SOCKADDR			n n a4 x8
+
+### Others
+
+
+
+
+NOT_USE_SPOOL            	0
+LOCAL_CONFIG
+
+#__MAKEFML_LOCAL_CONFIG__
+# configured by makefml on Tue, 14 Apr 2026 07:33:15
+# *** DO NOT EDIT MANUALLY THIS BLOCK!!! ***
+#__END_OF_MAKEFML_LOCAL_CONFIG__
+
+
+# YOU CAN EDIT MANUALLY AFTER HERE.
+
+$SMTP_OPEN_HOOK = q%
+
+# 投稿者へ返信可能
+$Envelope{'fh:reply-to:'} = $From_address;
+
+# 表示名取得
+$display_name = '';
+
+# From: "名前" <mail@example.com>
+if ($Envelope{'h:from:'} =~ /^\"([^\"]+)\"/) {
+    $display_name = $1;
+}
+# From: 名前 <mail@example.com>
+elsif ($Envelope{'h:from:'} =~ /^([^<]+)</) {
+    $display_name = $1;
+}
+
+# 名前が取れなければメールアドレスのローカル部
+if (! $display_name) {
+    $display_name = $From_address;
+    $display_name =~ s/\@.*$//;
+}
+
+# 前後空白除去
+$display_name =~ s/^\s+//;
+$display_name =~ s/\s+$//;
+
+# Gmail/DMARC対策
+$Envelope{'fh:from:'}
+    = "\"$display_name\" <$MAIL_LIST>";
+
+# SenderをMLに
+$Envelope{'fh:sender:'} = $MAIL_LIST;
+
+%;
+@DenyProcedure = 
